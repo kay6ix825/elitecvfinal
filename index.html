@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EliteCV | Engineering Your Career Success</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <!-- MODERN FONT UPGRADE -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --accent: #7c3aed;
+            --dark: #020617;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { 
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+            box-sizing: border-box; 
+            font-family: 'Plus Jakarta Sans', sans-serif; /* Global Font Apply */
+        }
+
+        body { 
+            margin: 0; color: white; 
+            background: var(--dark); overflow-x: hidden; line-height: 1.6;
+        }
+
+        /* UPGRADED ANIMATED BACKGROUND */
+        .bg-elements {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2; overflow: hidden; pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
+        }
+        
+        .bg-cv {
+            position: absolute; width: 180px; height: 250px;
+            background-size: cover; background-position: top;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; opacity: 0.12; filter: grayscale(100%) brightness(0.7);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: drift 25s infinite linear;
+        }
+
+        @keyframes drift {
+            from { transform: translateY(110vh) rotate(0deg); }
+            to { transform: translateY(-20vh) rotate(360deg); }
+        }
+
+        .orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(80px); opacity: 0.15;
+            animation: float-orb 20s infinite alternate ease-in-out;
+        }
+        .orb-1 { width: 400px; height: 400px; background: var(--primary); top: -10%; left: -10%; }
+        .orb-2 { width: 500px; height: 500px; background: var(--accent); bottom: -10%; right: -10%; animation-delay: -5s; }
+
+        @keyframes float-orb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 100px) scale(1.1); }
+        }
+
+        .corner-decor {
+            position: fixed; width: 150px; height: 150px;
+            border: 2px solid var(--primary); opacity: 0.2;
+            z-index: -1;
+        }
+        .top-left { top: 20px; left: 20px; border-right: none; border-bottom: none; border-radius: 20px 0 0 0; }
+        .bottom-right { bottom: 20px; right: 20px; border-left: none; border-top: none; border-radius: 0 0 20px 0; }
+
+        header { text-align: center; padding: 100px 20px 40px; position: relative; z-index: 1; }
+        
+        .glow-title {
+            font-size: clamp(32px, 8vw, 60px); font-weight: 800;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            background: linear-gradient(to right, #fff, var(--primary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 0;
+            letter-spacing: -2px;
+        }
+
+        .main-logo { width: 300px; filter: drop-shadow(0 0 35px var(--primary)); animation: float 5s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        .tagline { color: #94a3b8; font-size: 18px; margin-top: 15px; font-weight: 500; }
+        
+        .trust-box {
+            display: inline-block; padding: 12px 30px; border-radius: 50px;
+            background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2);
+            color: #4ade80; font-weight: 700; margin-top: 25px; font-size: 14px;
+        }
+
+        .container { max-width: 1200px; margin: auto; padding: 40px 20px; position: relative; z-index: 1; }
+        .section-title { text-align: center; color: var(--primary); font-weight: 800; text-transform: uppercase; letter-spacing: 5px; font-size: 14px; margin: 80px 0 30px; }
+
+        .grid-container { display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; }
+        .card { 
+            width: 350px; padding: 40px; border-radius: 40px; 
+            border: 1px solid var(--border); background: var(--glass);
+            backdrop-filter: blur(20px); cursor: pointer; position: relative; overflow: hidden;
+        }
+        .card::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.05; z-index: -1; background-size: cover; background-position: center;
+        }
+        .card:nth-child(1)::before { background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=500'); }
+        .card:nth-child(2)::before { background-image: url('https://images.unsplash.com/photo-1551288049-bbdac8a28a1e?q=80&w=500'); }
+        .card:nth-child(3)::before { background-image: url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=500'); }
+
+        .card:hover { transform: translateY(-15px); border-color: var(--primary); box-shadow: 0 25px 50px -12px rgba(0, 212, 255, 0.2); }
+        .card.active { border: 2px solid var(--primary); background: rgba(0, 212, 255, 0.08); }
+
+        .points-list { list-style: none; padding: 0; margin-top: 20px; font-size: 14px; color: #cbd5e1; font-weight: 500; }
+        .points-list li { margin-bottom: 12px; }
+        .points-list b { color: var(--primary); margin-right: 5px; }
+
+        .cat-card {
+            width: 350px; height: 450px; border-radius: 40px; border: 1px solid var(--border);
+            position: relative; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 30px;
+        }
+        .cat-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; z-index: -1; opacity: 0.6; transition: 0.6s; }
+        
+        .cat-card:hover .cat-img { opacity: 0.9; transform: scale(1.1); }
+        .cat-content { position: relative; z-index: 1; background: linear-gradient(transparent, rgba(2,6,23,0.98)); margin: -30px; padding: 40px 30px 30px; }
+
+        #formArea { display: none; max-width: 800px; margin: 50px auto; animation: fadeInUp 0.8s forwards; }
+        @keyframes fadeInUp { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+
+        input, textarea { width: 100%; padding: 22px; margin: 12px 0; border-radius: 20px; border: 1px solid var(--border); background: rgba(255,255,255,0.02); color: white; font-size: 16px; outline: none; font-weight: 500; }
+        input:focus, textarea:focus { border-color: var(--primary); background: rgba(255,255,255,0.05); }
+
+        .submit-btn { 
+            width: 100%; padding: 25px; border-radius: 25px; border: none;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: white; font-weight: 800; font-size: 20px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 15px;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+        .submit-btn:hover { transform: scale(1.02); filter: brightness(1.1); }
+        .progress-note { text-align: center; font-size: 13px; color: #94a3b8; margin-top: 20px; font-weight: 500; }
+    </style>
+</head>
+
+<body>
+
+<div class="bg-elements">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="corner-decor top-left"></div>
+    <div class="corner-decor bottom-right"></div>
+    <div class="bg-cv" style="left: 5%; animation-delay: 0s; background-image: url('https://images.unsplash.com/photo-1586281380349-632531db7ed4?q=80&w=1000');"></div>
+    <div class="bg-cv" style="left: 35%; animation-delay: -7s; background-image: url('https://images.unsplash.com/photo-1626197031507-c17099753214?q=80&w=1000');"></div>
+    <div class="bg-cv" style="left: 65%; animation-delay: -14s; background-image: url('https://images.unsplash.com/photo-1586282391129-59a998bd717c?q=80&w=1000');"></div>
+    <div class="bg-cv" style="left: 90%; animation-delay: -21s; background-image: url('https://images.unsplash.com/photo-1512486130939-2c4f79935e4f?q=80&w=1000');"></div>
+</div>
+
+<header>
+    <img src="logo.png.jpeg" class="main-logo" alt="EliteCV">
+    <h1 class="glow-title">Precision Career Engineering</h1>
+    <p class="tagline">Crafting your <b>Ultimate CV</b> to unlock your dream interview.</p>
+    
+    <div class="trust-box">
+        <i class="fas fa-check-circle"></i> 500+ Resumes Perfected & 100% Client Satisfaction
+    </div>
+    <p style="color: #64748b; font-size: 12px; margin-top: 8px; font-weight: 600;">Malaysia's Most Trusted Recruitment Architects</p>
+</header>
+
+<div class="container">
+    
+    <div class="section-title">01. Choose Your Strategic Path</div>
+    <div class="grid-container">
+        <div class="card" onclick="setPlan('Basic CV', this)">
+            <h3>BASIC CV</h3>
+            <ul class="points-list">
+                <li><b>0.1</b> Master face-to-face networking & walk-in interviews.</li>
+                <li><b>0.2</b> Clean, reliable layout that HR managers love instantly.</li>
+                <li><b>0.3</b> Personality-driven structure to showcase your human side.</li>
+            </ul>
+        </div>
+        <div class="card" onclick="setPlan('ATS CV', this)">
+            <h3>ATS CV</h3>
+            <ul class="points-list">
+                <li><b>0.1</b> Crush digital gatekeepers and algorithm filters.</li>
+                <li><b>0.2</b> Optimized keywords specifically for your target industry.</li>
+                <li><b>0.3</b> Flawless parsing for all major recruitment software.</li>
+            </ul>
+        </div>
+        <div class="card active" onclick="setPlan('Light CV', this)">
+            <h3>LIGHT CV</h3>
+            <ul class="points-list">
+                <li><b>0.1</b> The Hybrid Masterpiece (ATS + Human-Centric).</li>
+                <li><b>0.2</b> Our highest conversion rate for competitive roles.</li>
+                <li><b>0.3</b> Premium aesthetic design combined with technical SEO.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="catArea">
+        <div class="section-title">02. Select Your Career Stage</div>
+        <div class="grid-container">
+            <div class="cat-card" onclick="setCat('Student', this)">
+                <div class="cat-img" style="background-image: url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1000');"></div>
+                <div class="cat-content">
+                    <h3>🎓 Student</h3>
+                    <p style="font-size:12px; font-weight: 500;">Positioning your academic projects and coursework for maximum potential.</p>
+                </div>
+            </div>
+            <div class="cat-card" onclick="setCat('Graduate', this)">
+                <div class="cat-img" style="background-image: url('https://images.pexels.com/photos/267885/pexels-photo-267885.jpeg?auto=compress&cs=tinysrgb&w=800');"></div>
+                <div class="cat-content">
+                    <h3>🎓 Graduate</h3>
+                    <p style="font-size:12px; font-weight: 500;">Early experience and internships transformed into a dominant entry-level profile.</p>
+                </div>
+            </div>
+            <div class="cat-card" onclick="setCat('Professional', this)">
+                <div class="cat-img" style="background-image: url('https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1000');"></div>
+                <div class="cat-content">
+                    <h3>💼 Professional</h3>
+                    <p style="font-size:12px; font-weight: 500;">Highlighting expertise and career progression for high-level transitions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="formArea">
+        <div class="section-title">03. Professional Profile Data</div>
+        <input id="name" placeholder="Full Name">
+        <input id="birthDate" placeholder="Birth Date">
+        <input id="phone" placeholder="WhatsApp Number">
+        <input id="email" placeholder="Email Address">
+        <input id="location" placeholder="City, Country">
+        <input id="languages" placeholder="Languages (with levels)">
+        <textarea id="skills" placeholder="Your Skills (Technical & Soft Skills)"></textarea>
+        <div id="dynamicFields"></div>
+
+        <button class="submit-btn" onclick="submitOrder()">
+            <i class="fab fa-whatsapp"></i> ELEVATE MY CAREER NOW
+        </button>
+        <p class="progress-note">✨ Your data is saved automatically. <b>Connecting to Specialist through WhatsApp...</b></p>
+    </div>
+</div>
+
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyA-j4jhXjMK6jDb__AaYdnJixOJu014e5w",
+    authDomain: "elitecv-a7f4b.firebaseapp.com",
+    projectId: "elitecv-a7f4b",
+    storageBucket: "elitecv-a7f4b.firebasestorage.app",
+    messagingSenderId: "468332535927",
+    appId: "1:468332535927:web:79b6461281b56896482672",
+    measurementId: "G-FMRR5MBH1F"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let selectedPlan = "Light CV";
+let selectedCat = "";
+
+function setPlan(p, el) {
+    selectedPlan = p;
+    document.querySelectorAll('.grid-container .card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function setCat(c, el) {
+    selectedCat = c;
+    document.querySelectorAll('.cat-card').forEach(cc => cc.style.borderColor = 'var(--border)');
+    el.style.borderColor = 'var(--primary)';
+    document.getElementById("formArea").style.display = "block";
+    let html = "";
+    if(c === 'Student') { html = `<textarea id="projects" placeholder="Academic Projects (with dates)"></textarea>`; }
+    else if(c === 'Graduate') { html = `<input id="uni" placeholder="University"><textarea id="intern" placeholder="Internships (with dates)"></textarea><textarea id="graduateProjects" placeholder="Projects (with dates)"></textarea>`; }
+    else { html = `<textarea id="experience" placeholder="Previous Experiences (with dates)"></textarea><input id="job" placeholder="Target Job"><textarea id="achievements" placeholder="Key Achievements (with dates)"></textarea>`; }
+    html += `<textarea id="extra" placeholder="Extra Details"></textarea>`;
+    document.getElementById("dynamicFields").innerHTML = html;
+    
+    setTimeout(() => {
+        document.getElementById("formArea").scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+}
+
+function submitOrder() {
+    const data = {
+        name: document.getElementById("name").value,
+        birthDate: document.getElementById("birthDate").value,
+        phone: document.getElementById("phone").value,
+        email: document.getElementById("email").value,
+        location: document.getElementById("location").value,
+        languages: document.getElementById("languages").value,
+        skills: document.getElementById("skills").value,
+        plan: selectedPlan, category: selectedCat,
+        projects: document.getElementById("projects")?.value || "",
+        graduateProjects: document.getElementById("graduateProjects")?.value || "",
+        experience: document.getElementById("experience")?.value || "",
+        intern: document.getElementById("intern")?.value || "",
+        job: document.getElementById("job")?.value || "",
+        achievements: document.getElementById("achievements")?.value || "",
+        uni: document.getElementById("uni")?.value || "",
+        extra: document.getElementById("extra")?.value || "",
+        timestamp: new Date().toLocaleString()
+    };
+    db.collection("orders").add(data).then(() => {
+        window.open(`https://wa.me/60145626831?text=Order Saved: ${data.name}%0APlan: ${data.plan}%0ACategory: ${data.category}`);
+    });
+}
+</script>
+</body>
+</html>
